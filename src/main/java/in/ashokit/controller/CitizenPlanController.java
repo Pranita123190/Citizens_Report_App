@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import in.ashokit.binding.SearchCriteria;
 import in.ashokit.entiry.CitizenPlan;
 import in.ashokit.service.CitizenPlanService;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
 public class CitizenPlanController {
@@ -51,6 +52,18 @@ public class CitizenPlanController {
  
       formInit(model);
 	    return "index";
+	}
+	
+	@GetMapping("/excel")
+	public void downloadExcel(HttpServletResponse response) {
+		response.setContentType("application/octet-stream");
+		
+		String headerKey="Content-Disposition";
+		String headerValue="attchment;filename=data.xls";
+		
+		response.addHeader(headerKey, headerValue);
+		service.generateExcel(response);
+		
 	}
 
 }
