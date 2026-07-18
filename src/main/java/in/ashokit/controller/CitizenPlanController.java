@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import in.ashokit.binding.SearchCriteria;
 import in.ashokit.entiry.CitizenPlan;
 import in.ashokit.service.CitizenPlanService;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
@@ -55,7 +57,7 @@ public class CitizenPlanController {
 	}
 	
 	@GetMapping("/excel")
-	public void downloadExcel(HttpServletResponse response) {
+	public void downloadExcel(HttpServletResponse response) throws Exception {
 		response.setContentType("application/octet-stream");
 		
 		String headerKey="Content-Disposition";
@@ -65,5 +67,21 @@ public class CitizenPlanController {
 		service.generateExcel(response);
 		
 	}
-
+	
+	@GetMapping("/pdf")
+	public void downloadpdf(HttpServletResponse response)throws Exception 
+	{
+		response.setContentType("application/octet-stream");
+		
+		String headerKey="Content-Disposition";
+		String headerValue="attchment;filename=data.pdf";
+		
+		response.addHeader(headerKey, headerValue);
+		
+		service.generatePdf(response);
+		
+	
+	
+		
+	}
 }

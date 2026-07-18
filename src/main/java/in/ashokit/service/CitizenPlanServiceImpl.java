@@ -1,14 +1,31 @@
 package in.ashokit.service;
 
+import java.awt.Color;
 import java.io.IOException;
 import java.util.List;
+
+
 
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Example;
 import org.springframework.stereotype.Service;
+
+import com.lowagie.text.Document;
+import com.lowagie.text.Font;
+import com.lowagie.text.FontFactory;
+import com.lowagie.text.PageSize;
+import com.lowagie.text.Paragraph;
+import com.lowagie.text.Phrase;
+import com.lowagie.text.pdf.CMYKColor;
+import com.lowagie.text.pdf.PdfPCell;
+import com.lowagie.text.pdf.PdfPTable;
+import com.lowagie.text.pdf.PdfWriter;
+import com.lowagie.text.PageSize;
+import com.lowagie.text.pdf.PdfWriter;
 
 import in.ashokit.binding.SearchCriteria;
 import in.ashokit.entiry.CitizenPlan;
@@ -41,7 +58,7 @@ public class CitizenPlanServiceImpl implements CitizenPlanService {
 	}
 
 	@Override
-	public void generateExcel(HttpServletResponse response) {
+	public void generateExcel(HttpServletResponse response) throws Exception {
 		List<CitizenPlan>records=repo.findAll();
 		
 		//create workbook
@@ -72,21 +89,12 @@ public class CitizenPlanServiceImpl implements CitizenPlanService {
 			rowIndex ++;
 		}
 		
-		try {
 			ServletOutputStream outputStream=response.getOutputStream();
 			workbook.write(outputStream);
 			workbook.close();
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
 		
 	}
 
-	@Override
-	public void genratePdf(HttpServletResponse response) {
-		// TODO Auto-generated method stub
-		
-	}
 
 	@Override
 	public List<CitizenPlan> searchCitizens(SearchCriteria criteria) {
@@ -103,7 +111,7 @@ public class CitizenPlanServiceImpl implements CitizenPlanService {
 		}
 		if(null!=criteria.getPlanstartDate()){
 			entity.setPlanStartDate(criteria.getPlanstartDate());
-			
+			 
 		}
 		if(null!=criteria.getPlanEndDate()){
 			entity.setPlanEndDate(criteria.getPlanEndDate());
@@ -113,6 +121,76 @@ public class CitizenPlanServiceImpl implements CitizenPlanService {
 		Example<CitizenPlan> example=Example.of(entity);
 		// TODO Auto-generated method stub
 		return repo.findAll(example);
+	}
+
+	@Override
+	public void generatePdf(HttpServletResponse response) throws Exception {
+   List<CitizenPlan> records=repo.findAll();
+		
+	    Document pdfDoc = new Document(PageSize.A4);
+	    
+		ServletOutputStream outputstream = response.getOutputStream();
+		
+        PdfWriter.getInstance(pdfDoc,outputstream);
+        
+        pdfDoc.open();
+        
+        Font fontTiltle=FontFactory.getFont(FontFactory.TIMES_ROMAN);
+        fontTiltle.setSize(20);
+        
+        Paragraph p=new Paragraph("Citizen Plans Info",fontTiltle);
+        
+        p.setAlignment(Paragraph.ALIGN_CENTER);
+        
+        pdfDoc.add(p);
+        
+        PdfPTable table=new PdfPTable(6);
+        table.setWidthPercentage(100f);
+        table.setWidths(new int[] {3,3,3,3,3,3});
+       table.setSpacingBefore(5);
+       
+       PdfPCell cell=new PdfPCell();
+       cell.setBackgroundColor(Color.blue);
+       cell.setPadding(5);
+       
+       Font font=FontFactory.getFont(FontFactory.TIMES_ROMAN);
+       font.setColor(CMYKColor.WHITE);
+       
+       cell.setPhrase(new Phrase("Name",font));
+       table.addCell(cell);
+       
+       cell.setPhrase(new Phrase ("Email",font));
+       table.addCell(cell);
+       
+       cell.setPhrase(new Phrase("Gender",font));
+       table.addCell(cell);
+       
+       cell.setPhrase(new Phrase("SSN",font));
+       table.addCell(cell);
+       
+       cell.setPhrase(new Phrase("Plan Name",font));
+       table.addCell(cell);
+       
+       cell.setPhrase(new Phrase("Plan Status",font));
+       table.addCell(cell);
+       
+     
+       
+       for(CitizenPlan record:records) {
+    	   table.addCell(record.getName());
+    	   table.addCell(record.getEmail());
+    	   table.addCell(record.getGender());
+    	   table.addCell(String.valueOf(record.getSsn()));
+    	   table.addCell(record.getPlanName());
+    	   table.addCell(record.getPlanStatus());
+       }
+       
+       
+        pdfDoc.add(table);
+        
+        pdfDoc.close();
+        outputstream.close();
+       
 	}
 
 }

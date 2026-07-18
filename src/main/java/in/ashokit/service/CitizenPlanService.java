@@ -12,12 +12,12 @@ public interface CitizenPlanService {
 	
 	public List<String> getPlanStatus();
 	
+	List<CitizenPlan> getCitizenInfo(SearchCriteria criteriaa); 
+	
 	public List<CitizenPlan>searchCitizens(SearchCriteria criteriaa);
 	
-	public void generateExcel (HttpServletResponse response);
-	
-	public  void genratePdf(HttpServletResponse response);
+	public void generateExcel (HttpServletResponse response)throws Exception;
 
-	List<CitizenPlan> getCitizenInfo(SearchCriteria criteriaa);
+	public void generatePdf(HttpServletResponse response) throws Exception;
 
 }
